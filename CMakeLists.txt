@@ -91,6 +91,7 @@ add_compile_definitions(
 include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
 
 # The main executable is defined inside the src directory.
+add_subdirectory(src/dormant_gpio)
 add_subdirectory(src/sleep_alarm)
 add_subdirectory(src/power_test)
 
