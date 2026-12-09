@@ -4,10 +4,12 @@ if(WIN32)
 else()
     set(USERHOME $ENV{HOME})
 endif()
+
 set(sdkVersion 2.0.0)
 set(toolchainVersion 13_2_Rel1)
 set(picotoolVersion 2.0.0)
 if (DEFINED PICO_SDK_PATH)
+
 # Already defined, e.g. -D flag
 elseif (DEFINED ENV{PICO_SDK_PATH})
 # Defined in an environment variable
@@ -15,6 +17,16 @@ elseif (DEFINED ENV{PICO_SDK_PATH})
 else()
 # Use the submodule
     set(PICO_SDK_PATH lib/pico-sdk)
+endif()
+
+if (DEFINED PICO_EXTRAS_PATH)
+# Already defined, e.g. -D flag
+elseif(DEFINED ENV{PICO_EXTRAS_PATH})
+# Defined in an environment variable
+    set(PICO_EXTRAS_PATH $ENV{PICO_EXTRAS_PATH})
+else()
+# Default use the submodule.
+    set(PICO_EXTRAS_PATH lib/pico-extras)
 endif()
 
 if (DEFINED FREERTOS_PATH)
@@ -26,6 +38,7 @@ else()
 # Default use the submodule.
     set(FREERTOS_PATH lib/freertos)
 endif()
+
 if (DEFINED UNITY_PATH)
 # Already defined, e.g. -D flag
 elseif(DEFINED ENV{UNITY_PATH})
@@ -53,8 +66,10 @@ set(PICO_BOARD pico_w CACHE STRING "Board type")
 # This imports the Pico SDK (must be included before the project)
 include(${PICO_SDK_PATH}/pico_sdk_init.cmake)
 
+# This imports the Pico Extras (must be included before the project)
+include(pico_extras_import.cmake)
+
 # This imports the library configuration for FreeRTOS
-message(STATUS "${FREERTOS_PATH}")
 include(${FREERTOS_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake)
 
 # This sets up the unity library. They don't provide a library export, so it's defined locally.
@@ -76,7 +91,8 @@ add_compile_definitions(
 include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
 
 # The main executable is defined inside the src directory.
-add_subdirectory(src)
+add_subdirectory(src/sleep_alarm)
+add_subdirectory(src/power_test)
 
 # The test configuration is inside the test directory.
 include(CTest)
