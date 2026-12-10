@@ -26,35 +26,31 @@ bool on = false;
 void irq_callback(uint gpio, uint32_t event_mask)
 {
     if (gpio != IN_PIN) return;
-
-    for(int x = 0; x < 10; x++) {
-        __asm volatile ("nop");
-    }
-
     if (event_mask & GPIO_IRQ_EDGE_RISE) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
+        gpio_put(LED_PIN, true);
     } else if (event_mask & GPIO_IRQ_EDGE_FALL) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, false);
+        gpio_put(LED_PIN, false);
     }
 }
 
 void blink() {
     while (true) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
+        printf("powered!\n");
+        gpio_put(LED_PIN, on);
         if (count++ % 11) on = !on;
-        sleep_ms(100);
+        sleep_ms(500);
     }
 }
 
 void blink_task(__unused void *params) {
     while (true) {
-        cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
+        gpio_put(LED_PIN, on);
         if (count++ % 11) on = !on;
         vTaskDelay(500);
     }
 }
 
-void busy_loop(__unused void *params) {
+void busy_loop() {
     while(1) {
         uint32_t k;
         for (int i = 0; i < 30; i++) {
@@ -72,8 +68,16 @@ int main( void )
     rtos_name = "FreeRTOS";
     TaskHandle_t task;
 
+    gpio_init(LED_PIN);
+    gpio_set_dir(LED_PIN, GPIO_OUT);
+    gpio_put(LED_PIN, false);
+    gpio_pull_down(LED_PIN);
+    gpio_init(IN_PIN);
+    gpio_set_dir(IN_PIN, GPIO_IN);
+    gpio_pull_down(IN_PIN);
+
     // Blink LED with sleep_ms
-    blink();
+    //blink();
 
     // Blink LED with FreeRTOS
     /*xTaskCreate(blink_task, "BlinkThread",
@@ -83,8 +87,8 @@ int main( void )
     //busy_loop();
 
     // Interrupts
-    /*gpio_set_irq_enabled_with_callback(IN_PIN, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL , true, irq_callback);
-    while(1) __wfi();*/
+    gpio_set_irq_enabled_with_callback(IN_PIN, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL , true, irq_callback);
+    while(1) __wfi();
 
     return 0;
 }
